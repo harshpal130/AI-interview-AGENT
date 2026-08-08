@@ -22,39 +22,31 @@ const allowedOrigins = [
 
 app.use(
   cors({
-    origin: function (origin, callback) {
-      if (!origin) {
-        return callback(null, true);
-      }
-
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      console.log("CORS blocked origin:", origin);
-      return callback(new Error("Not allowed by CORS"));
-    },
-
+    origin: true,
     credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
-    methods: [
-      "GET",
-      "POST",
-      "PUT",
-      "DELETE",
-      "PATCH",
-      "OPTIONS",
-    ],
+const app = express();
 
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-    ],
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
 app.use(express.json());
 app.use(cookieParser());
+
+app.use((req, res, next) => {
+  console.log("REQUEST:", req.method, req.originalUrl);
+  next();
+});
 
 app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
@@ -64,6 +56,12 @@ app.use("/api/payment", paymentRouter);
 app.get("/", (req, res) => {
   res.status(200).json({
     message: "AI Interview Agent API is running",
+  });
+});
+app.get("/test", (req, res) => {
+  res.status(200).json({
+    message: "Backend is working",
+    time: new Date().toISOString(),
   });
 });
 
