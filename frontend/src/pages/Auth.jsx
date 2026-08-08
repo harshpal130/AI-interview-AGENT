@@ -6,7 +6,7 @@ import { FcGoogle } from "react-icons/fc";
 import { signInWithPopup } from 'firebase/auth';
 import { auth, provider } from '../utils/firebase';
 import axios from 'axios';
-const ServerUrl = "https://ai-interview-agent-931k.onrender.com";
+const ServerUrl = import.meta.env.VITE_API_URL;
 import { useDispatch } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
 function Auth({isModel = false}) {

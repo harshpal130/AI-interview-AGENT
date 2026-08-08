@@ -13,55 +13,51 @@ dotenv.config();
 
 const app = express();
 
+// CORS
 const allowedOrigins = [
   "http://localhost:5173",
-  "http://localhost:3000",
   "https://ai-interview-agent-9ahx.vercel.app",
-  "https://ai-interview-agent.vercel.app",
 ];
 
 app.use(
   cors({
-    origin: true,
+    origin: function (origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
-const app = express();
-
-app.use(
-  cors({
-    origin: true,
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
-
+// Middleware
 app.use(express.json());
 app.use(cookieParser());
 
+// Debug logger
 app.use((req, res, next) => {
   console.log("REQUEST:", req.method, req.originalUrl);
   next();
 });
 
+// Routes
 app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
 app.use("/api/interview", interviewRouter);
 app.use("/api/payment", paymentRouter);
 
+// Test route
 app.get("/", (req, res) => {
   res.status(200).json({
     message: "AI Interview Agent API is running",
-  });
-});
-app.get("/test", (req, res) => {
-  res.status(200).json({
-    message: "Backend is working",
-    time: new Date().toISOString(),
   });
 });
 
